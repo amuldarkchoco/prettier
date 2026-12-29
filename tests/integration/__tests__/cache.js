@@ -58,6 +58,19 @@ describe("--cache option", () => {
   });
   afterAll(clean);
 
+  it("does not reuse a cached result after a syntax error", async () => {
+    const args = ["--cache", "--check", "b.js"];
+    const initial = await runCliWithoutGitignore(dir, args);
+    expect(initial.status).toBe(0);
+    await fs.writeFile(path.join(dir, "b.js"), contentB.replace(";", "}"));
+
+    const first = await runCliWithoutGitignore(dir, args);
+    expect(first.stderr).toContain("SyntaxError");
+    const second = await runCliWithoutGitignore(dir, args);
+    expect(second.stderr).toContain("SyntaxError");
+    expect(second.status).toBe(2);
+  });
+
   it("creates cache file with --cache", async () => {
     await runCliWithoutGitignore(dir, ["--cache", "a.js"]);
     await expect(fs.stat(defaultCacheFile)).resolves.not.toThrow();

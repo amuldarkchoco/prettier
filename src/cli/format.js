@@ -399,6 +399,7 @@ async function formatFiles(context) {
       }
       output = result.formatted;
     } catch (error) {
+      formatResultsCache?.removeFormatResultsCache(filename);
       const errorIsIgnored = handleError(
         context,
         fileNameToDisplay,
